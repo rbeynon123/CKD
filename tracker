@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CKD Daily Tracker</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 15px;
+            padding-bottom: 60px;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            margin-top: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        .dashboard {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+        }
+        .dashboard-title {
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            color: #bdc3c7;
+            text-align: center;
+            font-weight: bold;
+        }
+        .totals-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .total-item {
+            background: rgba(255,255,255,0.08);
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #fff;
+        }
+        .item-p { border-left-color: #2ecc71; }
+        .item-s { border-left-color: #f1c40f; }
+        .item-k { border-left-color: #3498db; }
+        .item-ph { border-left-color: #9b59b6; }
+       
+        .macro-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .macro-val {
+            font-size: 1.1em;
+            font-weight: bold;
+            display: block;
+            margin-top: 4px;
+        }
+        .remaining-val {
+            font-size: 0.75em;
+            color: #bdc3c7;
+            display: block;
+            margin-top: 2px;
+        }
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 6px;
+            border-radius: 3px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s, background-color 0.3s;
+        }
+        .meal-selector-box {
+            background: #fff;
+            padding: 12px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .meal-selector-label {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 0.95em;
+        }
+        .global-meal-select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 2px solid #3498db;
+            background: #fff;
+            font-size: 0.95em;
+            font-weight: bold;
+            color: #2c3e50;
+            outline: none;
+            cursor: pointer;
+        }
+        .section-title {
+            font-size: 1.1em;
+            color: #2c3e50;
+            margin: 20px 0 10px 0;
+            font-weight: bold;
+            border-bottom: 2px solid #bdc3c7;
+            padding-bottom: 4px;
+        }
+        .item-list {
+            background: white;
+            border-radius: 10px;
+            padding: 5px 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .food-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .food-row:last-child {
+            border-bottom: none;
+        }
+        .food-info {
+            flex: 1;
+            padding-right: 5px;
+        }
+        .food-name {
+            font-weight: bold;
+            font-size: 0.95em;
+            display: block;
+        }
+        .food-details {
+            font-size: 0.75em;
+            color: #7f8c8d;
+        }
+        .action-area {
+            display: flex;
+            align-items: center;
+        }
+        .add-btn {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.85em;
+            cursor: pointer;
+        }
+        .log-container {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+        }
+        .meal-header {
+            font-weight: bold;
+            font-size: 0.9em;
+            color: #34495e;
+            background: #eef2f5;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85em;
+            padding: 6px 8px;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .log-item:last-child { border-bottom: none; }
+        .remove-btn {
+            color: #e74c3c;
+            background: none;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0 5px;
+        }
+        .empty-text {
+            font-size: 0.85em;
+            color: #95a5a6;
+            text-align: center;
+            padding: 10px 0;
+        }
+        .reset-btn {
+            display: block;
+            width: 100%;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            margin-top: 25px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h2>CKD Tracker</h2>
+    <div class="subtitle">Stage 4 Daily Allowance Management</div>
+    <div class="dashboard">
+        <div class="dashboard-title">Today's Balance</div>
+        <div class="totals-grid">
+            <div class="total-item item-p">
+                <div class="macro-label"><span>Protein</span><span>Limit: 41g</span></div>
+                <span class="macro-val" id="total-protein">0.0g</span>
+                <span class="remaining-val" id="remain-protein">41.0g left</span>
+                <div class="progress-bar"><div class="progress-fill" id="progress-p" style="background-color: #2ecc71;"></div></div>
+            </div>
+            <div class="total-item item-s">
+                <div class="macro-label"><span>Sodium</span><span>Limit: 2000mg</span></div>
+                <span class="macro-val" id="total-sodium">0mg</span>
+                <span class="remaining-val" id="remain-sodium">2000mg left</span>
+                <div class="progress-bar"><div class="progress-fill" id="progress-s" style="background-color: #f1c40f;"></div></div>
+            </div>
+            <div class="total-item item-k">
+                <div class="macro-label"><span>Potassium</span><span>Limit: 2000mg</span></div>
+                <span class="macro-val" id="total-potassium">0mg</span>
+                <span class="remaining-val" id="remain-k">2000mg left</span>
+                <div class="progress-bar"><div class="progress-fill" id="progress-k" style="background-color: #3498db;"></div></div>
+            </div>
+            <div class="total-item item-ph">
+                <div class="macro-label"><span>Phos</span><span>Limit: 800mg</span></div>
+                <span class="macro-val" id="total-phos">0mg</span>
+                <span class="remaining-val" id="remain-ph">800mg left</span>
+                <div class="progress-bar"><div class="progress-fill" id="progress-ph" style="background-color: #9b59b6;"></div></div>
+            </div>
+        </div>
+    </div>
+    <div class="meal-selector-box">
+        <span class="meal-selector-label">Currently Logging For:</span>
+        <select class="global-meal-select" id="global-active-meal">
+            <option value="breakfast">Breakfast ??</option>
+            <option value="lunch">Lunch ??</option>
+            <option value="dinner">Dinner ???</option>
+        </select>
+    </div>
+    <div class="section-title">Today's Logged Meals</div>
+    <div class="log-container">
+        <div class="meal-header">Breakfast</div>
+        <div id="log-breakfast" class="empty-text">No items added yet</div>
+       
+        <div class="meal-header">Lunch</div>
+        <div id="log-lunch" class="empty-text">No items added yet</div>
+       
+        <div class="meal-header">Dinner</div>
+        <div id="log-dinner" class="empty-text">No items added yet</div>
+    </div>
+    <div class="section-title">Select & Add Ingredients</div>
+    <div class="item-list" id="food-list"></div>
+    <button class="reset-btn" onclick="clearDay()">Clear Entire Day</button>
+    <script>
+        // Exact allocations for a stable 150 lbs (68 kg) male
+        const limits = { p: 41, s: 2000, k: 2000, ph: 800 };
+        // Food master data sorted highest to lowest protein
+        const foodData = [
+            { id: 1, name: "Steak (Cooked)", unit: "1 oz", p: 7.5, s: 16, k: 100, ph: 65 },
+            { id: 16, name: "Large Egg", unit: "1 whole", p: 6.3, s: 70, k: 69, ph: 95 },
+            { id: 2, name: "Fresh Salmon (Sam's)", unit: "1 oz raw", p: 5.75, s: 17, k: 105, ph: 72 },
+            { id: 3, name: "Ezekiel Low Sodium Bread", unit: "1 slice", p: 5.0, s: 0, k: 84, ph: 75 },
+            { id: 17, name: "White Rice (Cooked)", unit: "1 cup", p: 4.3, s: 0, k: 55, ph: 68 },
+            { id: 4, name: "Dave's Thin-Sliced Bread", unit: "1 slice", p: 3.5, s: 115, k: 75, ph: 80 },
+            { id: 5, name: "Cauliflower Steaks", unit: "3 oz portion", p: 1.6, s: 26, k: 254, ph: 37 },
+            { id: 6, name: "Garden Tomato", unit: "1 medium", p: 1.0, s: 6, k: 292, ph: 30 },
+            { id: 7, name: "Garden Lettuce", unit: "1 cup shredded", p: 0.5, s: 10, k: 70, ph: 9 },
+            { id: 8, name: "Garden Peppers", unit: "1/2 cup chopped", p: 0.5, s: 2, k: 105, ph: 13 },
+            { id: 9, name: "Garden Cucumbers", unit: "1/2 cup sliced", p: 0.3, s: 1, k: 71, ph: 12 },
+            { id: 10, name: "Rockit™ Apple", unit: "1 mini apple", p: 0.2, s: 1, k: 108, ph: 10 },
+            { id: 11, name: "Store-bought Red Onions", unit: "2 tbsp chopped", p: 0.2, s: 1, k: 30, ph: 5 },
+            { id: 12, name: "Oil & Balsamic Mix", unit: "1 oz", p: 0.1, s: 10, k: 25, ph: 4 },
+            { id: 15, name: "Mayonnaise", unit: "1 tbsp", p: 0.1, s: 90, k: 5, ph: 6 },
+            { id: 0, name: "Pat of Butter", unit: "1 tsp / 5g", p: 0.0, s: 0, k: 0, ph: 0 },
+            { id: 13, name: "Ryze Mushroom Coffee", unit: "1 cup / 6g", p: 0.0, s: 0, k: 90, ph: 0 },
+            { id: 14, name: "PiPi Hibiscus Tea", unit: "1 cup plain", p: 0.0, s: 1, k: 5, ph: 2 }
+        ];
+        let dailyLog = [];
+        function renderMenu() {
+            const container = document.getElementById('food-list');
+            container.innerHTML = '';
+           
+            foodData.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'food-row';
+                row.innerHTML = `
+                    <div class="food-info">
+                        <span class="food-name">${item.name}</span>
+                        <span class="food-details">${item.unit} | P: ${item.p}g, S: ${item.s}mg, K: ${item.k}mg</span>
+                    </div>
+                    <div class="action-area">
+                        <button class="add-btn" onclick="addItemToMeal(${item.id})">Add</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+        function addItemToMeal(foodId) {
+            const foodItem = foodData.find(f => f.id === foodId);
+            // Captures the chosen meal from the master dropdown menu at the top
+            const mealType = document.getElementById('global-active-meal').value;
+           
+            const uniqueEntryId = Date.now() + Math.random().toString(36).substr(2, 5);
+           
+            dailyLog.push({
+                logId: uniqueEntryId,
+                meal: mealType,
+                ...foodItem
+            });
+           
+            updateLogView();
+            calculateDailyBalances();
+        }
+        function removeLogItem(uniqueId) {
+            dailyLog = dailyLog.filter(item => item.logId !== uniqueId);
+            updateLogView();
+            calculateDailyBalances();
+        }
+        function updateLogView() {
+            const meals = ['breakfast', 'lunch', 'dinner'];
+           
+            meals.forEach(meal => {
+                const container = document.getElementById(`log-${meal}`);
+                const mealItems = dailyLog.filter(item => item.meal === meal);
+               
+                if (mealItems.length === 0) {
+                    container.innerHTML = 'No items added yet';
+                    container.className = 'empty-text';
+                } else {
+                    container.className = '';
+                    container.innerHTML = '';
+                    mealItems.forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = 'log-item';
+                        div.innerHTML = `
+                            <span><strong>${item.name}</strong> <small style="color:#7f8c8d;">(${item.unit})</small></span>
+                            <span>P: ${item.p}g | <button class="remove-btn" onclick="removeLogItem('${item.logId}')">×</button></span>
+                        `;
+                        container.appendChild(div);
+                    });
+                }
+            });
+        }
+        function calculateDailyBalances() {
+            let pTot = 0, sTot = 0, kTot = 0, phTot = 0;
+            dailyLog.forEach(item => {
+                pTot += item.p;
+                sTot += item.s;
+                kTot += item.k;
+                phTot += item.ph;
+            });
+            document.getElementById('total-protein').innerText = pTot.toFixed(1) + 'g';
+            document.getElementById('total-sodium').innerText = Math.round(sTot) + 'mg';
+            document.getElementById('total-potassium').innerText = Math.round(kTot) + 'mg';
+            document.getElementById('total-phos').innerText = Math.round(phTot) + 'mg';
+            const pRem = limits.p - pTot;
+            const sRem = limits.s - sTot;
+            const kRem = limits.k - kTot;
+            const phRem = limits.ph - phTot;
+            document.getElementById('remain-protein').innerText = (pRem >= 0 ? pRem.toFixed(1) + 'g left' : Math.abs(pRem).toFixed(1) + 'g OVER');
+            document.getElementById('remain-sodium').innerText = (sRem >= 0 ? Math.round(sRem) + 'mg left' : Math.abs(sRem) + 'mg OVER');
+            document.getElementById('remain-k').innerText = (kRem >= 0 ? Math.round(kRem) + 'mg left' : Math.abs(kRem) + 'mg OVER');
+            document.getElementById('remain-ph').innerText = (phRem >= 0 ? Math.round(phRem) + 'mg left' : Math.abs(phRem) + 'mg OVER');
+            document.getElementById('remain-protein').style.color = pRem < 0 ? '#e74c3c' : '#bdc3c7';
+            document.getElementById('remain-sodium').style.color = sRem < 0 ? '#e74c3c' : '#bdc3c7';
+            document.getElementById('remain-k').style.color = kRem < 0 ? '#e74c3c' : '#bdc3c7';
+            document.getElementById('remain-ph').style.color = phRem < 0 ? '#e74c3c' : '#bdc3c7';
+            setProgressBar('progress-p', pTot, limits.p);
+            setProgressBar('progress-s', sTot, limits.s);
+            setProgressBar('progress-k', kTot, limits.k);
+            setProgressBar('progress-ph', phTot, limits.ph);
+        }
+        function setProgressBar(barId, current, limit) {
+            const element = document.getElementById(barId);
+            const percentage = Math.min(100, (current / limit) * 100);
+            element.style.width = percentage + '%';
+            element.style.backgroundColor = current > limit ? '#e74c3c' : '';
+        }
+        function clearDay() {
+            if(confirm("Are you sure you want to clear your daily log?")) {
+                dailyLog = [];
+                updateLogView();
+                calculateDailyBalances();
+            }
+        }
+        renderMenu();
+    </script>
+</body>
+</html>
+</html>
+
+
